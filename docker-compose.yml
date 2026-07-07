@@ -1,0 +1,16 @@
+services:
+  docdrop:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      # Entra ID app registration (leave unset + AUTH_DISABLED=true for local testing)
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      AUTH_DISABLED: ${AUTH_DISABLED:-false}
+    volumes:
+      - docdrop-data:/data
+    restart: unless-stopped
+
+volumes:
+  docdrop-data:
