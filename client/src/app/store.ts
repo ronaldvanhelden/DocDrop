@@ -13,6 +13,7 @@ interface UiState {
   tagFilter: string | null;
   switcherOpen: boolean;
   searchOpen: boolean;
+  tokensOpen: boolean;
   syncStatus: SyncStatus;
   syncMessage: string | null;
   setActiveNote: (id: string | null) => void;
@@ -21,6 +22,7 @@ interface UiState {
   setTagFilter: (tag: string | null) => void;
   setSwitcherOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
+  setTokensOpen: (open: boolean) => void;
   setSyncStatus: (s: SyncStatus, message?: string | null) => void;
 }
 
@@ -35,6 +37,7 @@ export const useUiStore = create<UiState>()(
       tagFilter: null,
       switcherOpen: false,
       searchOpen: false,
+      tokensOpen: false,
       syncStatus: 'idle',
       syncMessage: null,
       setActiveNote: (id) => set({ activeNoteId: id }),
@@ -51,6 +54,7 @@ export const useUiStore = create<UiState>()(
       setTagFilter: (tag) => set({ tagFilter: tag }),
       setSwitcherOpen: (open) => set({ switcherOpen: open }),
       setSearchOpen: (open) => set({ searchOpen: open }),
+      setTokensOpen: (open) => set({ tokensOpen: open }),
       setSyncStatus: (syncStatus, syncMessage = null) => set({ syncStatus, syncMessage }),
     }),
     {

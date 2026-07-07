@@ -21,7 +21,7 @@ async function makeApp() {
   } as NodeJS.ProcessEnv);
 
   const app = Fastify({ logger: false });
-  app.addHook('preHandler', buildAuthHook(config, jwks));
+  app.addHook('preHandler', buildAuthHook(config, { jwks }));
   app.get('/whoami', async (req) => ({ user: req.userId }));
 
   const sign = (claims: Record<string, unknown>, opts: { issuer?: string; audience?: string } = {}) =>

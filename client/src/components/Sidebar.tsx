@@ -98,7 +98,7 @@ function FolderView({ folder, depth }: { folder: TreeFolder; depth: number }) {
 }
 
 export function Sidebar() {
-  const { tagFilter, setTagFilter, setActiveNote, setSearchOpen } = useUiStore();
+  const { tagFilter, setTagFilter, setActiveNote, setSearchOpen, setTokensOpen } = useUiStore();
   const notes = useLiveQuery(() => db.notes.filter((n) => n.deleted === 0).toArray(), []) ?? [];
 
   const filtered = useMemo(
@@ -119,6 +119,9 @@ export function Sidebar() {
         <span className="sidebar-actions">
           <button title="Search (Ctrl+Shift+F)" onClick={() => setSearchOpen(true)}>
             🔍
+          </button>
+          <button title="Access tokens (CLI sync)" onClick={() => setTokensOpen(true)}>
+            🔑
           </button>
           <button title="New note" onClick={() => newNote()}>
             ＋

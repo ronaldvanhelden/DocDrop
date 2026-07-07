@@ -51,6 +51,25 @@ Serves the app and API on port 3001; the SQLite database lives on the `docdrop-d
 
 The server validates bearer tokens against the tenant's JWKS (`jose`), accepting both `api://<client-id>` and the bare client id as audience. The user's `oid` claim is recorded as the note's last editor. Sign-in state is kept in `localStorage` so an installed PWA stays signed in across launches — be aware of that on shared machines.
 
+## Sync to disk (the `docdrop` CLI)
+
+Keep a plain-markdown mirror of your notes on disk — for grep, git, Obsidian, or scripting — and sync it both ways from the terminal.
+
+1. **Create a Personal Access Token** in the web UI: the 🔑 button in the sidebar → *Create token*. The token (`ddp_…`) is shown once — copy it.
+2. **Pull** notes into a folder, then edit them and **push** back:
+
+```bash
+npm run build -w cli                          # produces the `docdrop` binary in cli/dist
+export DOCDROP_TOKEN=ddp_…                     # the token from step 1
+export DOCDROP_SERVER=https://docs.example.com # your DocDrop origin
+
+docdrop pull ./vault      # writes <path>/<title>.md files + a .docdrop-sync.json manifest
+# …edit, add, delete, move .md files with any editor…
+docdrop push ./vault      # uploads the changes; add --dry-run to preview
+```
+
+Notes map to `<path>/<title>.md` (folders become directories). A hidden `.docdrop-sync.json` tracks each note's id, timestamp and content hash so round-trips are stable. Conflicts resolve by the same last-write-wins rule as the app: if a note changed on the server since you pulled, `push` reports it and adopts the server's copy onto disk. `pull` refuses to overwrite un-pushed local edits unless you pass `--force`. A pure rename/move keeps a note's id; renaming *and* editing in one step is treated as a delete + create.
+
 ## Architecture
 
 ```
@@ -58,6 +77,7 @@ client/  Vite + React + TypeScript SPA (PWA)
          CodeMirror 6 editor · react-markdown preview · Dexie (IndexedDB) · MSAL
 server/  Fastify + better-sqlite3 (WAL) · jose JWKS auth · FTS5 search
 shared/  types + the single LWW compare function used by BOTH sides
+cli/     docdrop — terminal sync of notes to a folder of .md files (PAT auth)
 ```
 
 - `shared/src/lww.ts` — the one last-write-wins rule; every convergence guarantee hangs on this.
@@ -73,6 +93,7 @@ shared/  types + the single LWW compare function used by BOTH sides
 | `POST /api/sync/push` | Batch of changed notes. Per item: `applied` (with new `server_seq`) or `stale` (with the winning server copy, so the loser converges immediately). Writer identity always comes from the token. |
 | `GET /api/sync/pull?since=<seq>` | Changes ordered by `server_seq` (global monotonic counter). Re-edited notes get a fresh seq, so a cursor never misses updates. |
 | `GET /api/search?q=` | FTS5 `MATCH` with `bm25` ranking and `snippet()`. |
+| `POST/GET/DELETE /api/tokens` | Create (returns the plaintext once), list (metadata only) and revoke Personal Access Tokens for the authenticated user. A PAT is sent as `Authorization: Bearer ddp_…` and is accepted in every auth mode. |
 
 ## Development notes
 
