@@ -335,6 +335,73 @@ button {
 }
 .search-snippet b { color: var(--accent); }
 
+/* ---- access tokens panel ---- */
+.tokens-panel { padding: 16px 18px; gap: 12px; max-height: 70vh; overflow-y: auto; }
+.tokens-header { display: flex; align-items: center; justify-content: space-between; }
+.tokens-header h2 { margin: 0; font-size: 16px; }
+.tokens-close { color: var(--text-muted); font-size: 15px; }
+.tokens-intro { margin: 0; color: var(--text-muted); font-size: 13px; }
+.tokens-intro code, .tokens-cli-hint code, .tokens-reveal-row code {
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 12.5px;
+}
+.tokens-error {
+  background: rgba(214, 69, 69, 0.12);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.tokens-create { display: flex; gap: 8px; }
+.tokens-create input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.tokens-create button, .tokens-done {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.tokens-reveal {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+.tokens-reveal p { margin: 0 0 8px; }
+.tokens-reveal-row { display: flex; gap: 8px; align-items: center; }
+.tokens-reveal-row code {
+  flex: 1;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 6px 8px;
+}
+.tokens-reveal-row button, .tokens-done { cursor: pointer; }
+.tokens-cli-hint { color: var(--text-muted); margin-top: 10px; }
+.tokens-cli-hint code { display: inline-block; margin-top: 4px; white-space: nowrap; overflow-x: auto; max-width: 100%; }
+.tokens-list { list-style: none; margin: 0; padding: 0; }
+.tokens-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.tokens-label { font-weight: 600; }
+.tokens-meta { color: var(--text-faint); font-size: 12px; flex: 1; }
+.tokens-revoke { color: var(--text-muted); }
+.tokens-revoke:hover { color: var(--danger); }
+.tokens-empty { color: var(--text-muted); }
+
 /* ---- toasts ---- */
 .toast-stack {
   position: fixed;

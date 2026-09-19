@@ -53,3 +53,16 @@ export interface SearchResult {
 export interface AppConfig {
   auth: { tenantId: string; clientId: string } | null;
 }
+
+/** A Personal Access Token as listed for the owning user; the secret is never returned here. */
+export interface PatMeta {
+  id: string;
+  label: string;
+  created_at: number;
+  last_used_at: number | null;
+}
+
+/** Response to creating a PAT — includes the plaintext token exactly once. */
+export interface CreatePatResponse extends PatMeta {
+  token: string;
+}

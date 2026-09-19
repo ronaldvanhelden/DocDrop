@@ -3,6 +3,7 @@ import { useUiStore } from './store';
 import { Sidebar } from '../components/Sidebar';
 import { QuickSwitcher } from '../components/QuickSwitcher';
 import { SearchPanel } from '../components/SearchPanel';
+import { TokensPanel } from '../components/TokensPanel';
 import { NoteView, EmptyState } from './NoteView';
 import { UpdateToast } from '../components/UpdateToast';
 import { SyncToasts } from '../components/SyncToasts';
@@ -56,6 +57,7 @@ export function App() {
       </main>
       <QuickSwitcher />
       <SearchPanel />
+      <TokensPanel />
       <UpdateToast />
       <SyncToasts />
     </div>

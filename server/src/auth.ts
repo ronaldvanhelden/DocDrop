@@ -8,14 +8,34 @@ declare module 'fastify' {
   }
 }
 
+export interface AuthHookOptions {
+  /** Test-only local JWKS override, in place of the remote Entra key set. */
+  jwks?: JWTVerifyGetKey;
+  /** Resolve a Personal Access Token to its user id, or null if unknown/revoked. */
+  verifyPat?: (token: string) => string | null;
+}
+
 /**
- * Bearer JWT validation against the Entra tenant's JWKS. With AUTH_DISABLED
- * the x-debug-user header is trusted instead (local dev / sync testing only).
+ * Bearer JWT validation against the Entra tenant's JWKS. A Personal Access Token
+ * (Bearer ddp_…) is checked first and works in every mode; with AUTH_DISABLED the
+ * x-debug-user header is trusted instead (local dev / sync testing only).
  */
-export function buildAuthHook(config: Config, jwksOverride?: JWTVerifyGetKey) {
-  let jwks: JWTVerifyGetKey | null = jwksOverride ?? null;
+export function buildAuthHook(config: Config, opts: AuthHookOptions = {}) {
+  let jwks: JWTVerifyGetKey | null = opts.jwks ?? null;
 
   return async function authHook(req: FastifyRequest, reply: FastifyReply): Promise<void> {
+    // A PAT is recognizable by its prefix and can never be a valid JWT, so resolve
+    // it (or reject it) up front, independent of AUTH_DISABLED / Entra configuration.
+    const bearer = req.headers.authorization;
+    if (bearer?.startsWith('Bearer ddp_')) {
+      const userId = opts.verifyPat?.(bearer.slice('Bearer '.length));
+      if (!userId) {
+        return reply.code(401).send({ error: 'invalid or revoked token' });
+      }
+      req.userId = userId;
+      return;
+    }
+
     if (config.authDisabled) {
       const user = req.headers['x-debug-user'];
       if (typeof user !== 'string' || !user) {
